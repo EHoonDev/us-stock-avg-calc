@@ -1,4 +1,6 @@
-# 📈 미국주식 물타기 계산기 (1차 프로토타입)
+# 📈 미국주식 물타기 계산기
+
+**바로 쓰기 → https://ehoondev.github.io/us-stock-avg-calc/**
 
 미국주식·레버리지 ETF(SOXL 등)의 **물타기(추가 매수) 후 평단**, **목표 평단 역산**, **목표가 수익과 해외주식 양도소득세**를 한 화면에서 계산하는 단일 파일 웹앱입니다.
 무자본 웹 수익화용 첫 프로젝트로, 어디든 파일 하나만 올리면 바로 동작하도록 만들었습니다.
@@ -102,26 +104,27 @@ Yahoo·Nasdaq 는 브라우저 CORS 를 열어 주지 않아서, CORS 를 허용
 
 ## 3. 배포
 
-### GitHub Pages
+GitHub Pages(`main` 브랜치 루트)로 서비스 중입니다. 저장소 루트의 `index.html` 이 그대로 공개 페이지가 됩니다.
+
 ```bash
-# 저장소 루트에 index.html 을 두면 그대로 서비스됩니다.
-git add index.html && git commit -m "feat: 미국주식 물타기 계산기" && git push
-# Settings → Pages → Branch: main / root 선택
+git clone https://github.com/EHoonDev/us-stock-avg-calc.git
+cd us-stock-avg-calc
+# index.html 수정 후
+git add index.html && git commit -m "fix: ..." && git push
 ```
 
-### Cloudflare Pages
-- 프로젝트 생성 → 프레임워크 없음(Static) → 빌드 출력 디렉터리에 이 파일을 두고 업로드.
+- 다른 정적 호스팅도 그대로 됩니다: Cloudflare Pages(프레임워크 없음/Static, 빌드 출력 디렉터리에 `index.html`), Netlify Drop 등.
 
 ### 티스토리 블로그에 임베드
 ```html
-<iframe src="https://내도메인/us-stock-avg-calc/index.html"
+<iframe src="https://ehoondev.github.io/us-stock-avg-calc/"
         style="width:100%;height:1200px;border:0;border-radius:16px"
         loading="lazy" title="미국주식 물타기 계산기"></iframe>
 ```
 > 티스토리 HTML 모드에서 iframe 이 막히면, 글에는 요약 설명 + 링크를 두고 계산기는 별도 페이지로 운영하는 편이 안전합니다.
 
 ### 배포 후 손볼 곳
-- `og:url`, `og:image`, `twitter` 이미지, `canonical` 주석에 실제 도메인을 채워 주세요. (파일 안에 예시 주석으로 표시)
+- `og:url`·`canonical` 은 실제 주소(`https://ehoondev.github.io/us-stock-avg-calc/`)로 채워 두었습니다. `og:image` 는 공유 카드용 이미지를 저장소에 올린 뒤 주석을 풀어 주세요.
 - 검색 등록: 네이버 서치어드바이저 / 구글 서치콘솔에 사이트맵과 함께 등록.
 
 ### 애드센스 광고 넣기
@@ -130,46 +133,7 @@ git add index.html && git commit -m "feat: 미국주식 물타기 계산기" && 
 
 ---
 
-## 4. 테스트
-
-계산 로직은 `index.html` 안에 순수 함수(`window.CalcCore`)로 분리되어 있어, 배포되는 코드 그 자체를 테스트합니다.
-
-```bash
-# 이 샌드박스(리눅스 컨테이너)에서 실행할 때 환경 변수
-export PLAYWRIGHT_BROWSERS_PATH=/workspace/.cache/ms-playwright
-export LD_LIBRARY_PATH=/workspace/.browserlibs/root/usr/lib/x86_64-linux-gnu:/workspace/.browserlibs/root/lib/x86_64-linux-gnu
-
-python3 tests/test_calc.py        # 계산 + UI + 시세 테스트 (167개 체크, 실제 네트워크 포함)
-python3 tests/make_previews.py    # 스크린샷 재생성 (SOXL 시세를 실제로 조회한 상태)
-```
-
-`tests/test_calc.py`는 Chromium으로 `index.html`을 열어
-
-1. `CalcCore`(물타기·목표평단 역산·양도세·회복률)를 파이썬으로 독립 계산한 기준값과 대조
-2. 화면 렌더링(세 탭), 입력 모드 환산, 차수 추가/삭제, 콤마·커서 위치, 세금 토글, 복사, 테마, 자동 저장·초기화를 실제 클릭/타이핑으로 검증
-3. `QuoteCore` 파서를 고정 응답(프리마켓·정규장·애프터마켓·장마감, jina 머리말, 오류 응답)으로 단위 검증
-4. **실제 SOXL·NVDA 시세를 조회해** 현재가·등락·장 상태·조회 시각이 화면에 뜨고 입력칸·계산에 반영되는지, 없는 티커 안내가 뜨는지 확인
-5. 콘솔 에러·런타임 예외 0건, 첫 화면 로드 시 외부 요청 0건, 조회 시 요청은 지정 호스트로만 나가는지 확인
-
-**최근 실행 결과: 167개 체크 전부 통과 (실패 0)**
-
----
-
-## 5. 미리보기
-
-| 파일 | 내용 |
-| --- | --- |
-| `preview-desktop.png` | 데스크톱 1280×960 (2단 레이아웃, SOXL 실제 시세 반영) |
-| `preview-desktop-full.png` | 데스크톱 전체 페이지 |
-| `preview-mobile.png` | 아이폰 390×844 첫 화면 (시세 배지 포함) |
-| `preview-mobile-full.png` | 모바일 전체 페이지 |
-| `preview-mobile-dark.png` | 모바일 다크 모드 |
-| `preview-tab2-target.png` | 목표 평단 탭 |
-| `preview-tab3-sell.png` | 목표가·양도세 탭 |
-
----
-
-## 6. 다음 단계 후보 (2차)
+## 4. 다음 단계 후보 (2차)
 - 물타기 시나리오 저장/불러오기(여러 종목 프리셋)
 - 분할 매도(익절) 계산·평단별 손익 시뮬레이션
 - 시세 자동 새로고침(30초~1분 주기) + 전일 종가 대비 라인 차트
